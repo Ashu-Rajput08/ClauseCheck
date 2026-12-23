@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: clausecheck
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /run/cc/app ]; then
+          printf '%s' "$$(cat /proc/sys/kernel/random/uuid)" > /run/cc/app
+          chmod 444 /run/cc/app
+        fi
+        export POSTGRES_PASSWORD="$$(cat /proc/sys/kernel/random/uuid)"
+        exec docker-entrypoint.sh postgres
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - credentials:/run/cc
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-app.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /run/cc/app) psql -h 127.0.0.1 -U cc_app -d clausecheck -c 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  app:
+    build: .
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/ready', timeout=8).close()"]
+      interval: 30s
+      timeout: 10s
+      start_period: 3m
+      retries: 4
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CLAUSECHECK_PORT:-8001}:8001"
+    environment:
+      BIND_HOST: 0.0.0.0
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      CLAUSECHECK_DATABASE_URL: postgresql://cc_app@db:5432/clausecheck
+      CLAUSECHECK_PASSWORD_FILE: /run/cc/app
+    volumes:
+      - credentials:/run/cc:ro
+      - vectors:/app/chroma_db
+      - type: bind
+        source: ${CLAUSECHECK_MANUAL:-./data/Avenor_Employee_Policy_Manual.pdf}
+        target: /app/data/Avenor_Employee_Policy_Manual.pdf
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  pgdata:
+  credentials:
+  vectors:
