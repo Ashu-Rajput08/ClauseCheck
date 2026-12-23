@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/index.css";
+@theme {
+  --font-sans: 'Inter Variable', sans-serif;
+  --color-ink: #102238;
+  --color-sea: #007e76;
+}
+body { color: var(--color-ink); }
+button,summary { cursor:pointer }
+button:disabled { cursor:default }
+:focus-visible { outline: 3px solid #25bba9; outline-offset: 2px }
+summary { list-style:none }
+summary::-webkit-details-marker { display:none }
+textarea { field-sizing:content }
+svg {flex-shrink:0}
+dialog {max-height:none;max-width:none}
+dialog::backdrop {background:#06162966}
