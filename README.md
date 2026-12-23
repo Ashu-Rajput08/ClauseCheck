@@ -52,7 +52,7 @@ keyword retrieval, structured reasoning and evidence verification.
 - Docker-based installation
 
 
----
+
 ## Tech Stack
 
 | Component | Technology |
