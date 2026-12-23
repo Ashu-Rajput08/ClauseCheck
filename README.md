@@ -5,7 +5,7 @@ Ask questions about the approved Avenor employee policy manual. Each employee ru
 ## First-time setup
 
 1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) with Linux containers and [Ollama](https://ollama.com/download) on your computer. Keep both running. Docker builds the React frontend and FastAPI backend for you.
-2. Download and extract the GitHub ZIP or clone this repository. Open a terminal in the folder containing `docker-compose.yml`.
+2. Download and extract the GitHub or clone this repository. Open a terminal in the folder containing `docker-compose.yml`.
 3. Download both models on your computer. Run these commands outside Docker.
 
    ```sh
